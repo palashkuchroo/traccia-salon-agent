@@ -146,12 +146,16 @@ def booking_allowed(tool_name, args, customer_message):
 
 # ---------------------------------------------------------------- agent loop
 
-@observe(name="salon_agent")
-def run_agent(message):
-    messages = [
-        {"role": "system", "content": SYSTEM.format(today=date.today().isoformat())},
-        {"role": "user", "content": message},
-    ]
+@observe(name="salon_agent", skip_args=["history"])
+def run_agent(message, history=None):
+    # history: earlier turns of the same chat, as [{"role": "user"|"assistant", "content": "..."}]
+    history = history or []
+    messages = [{"role": "system", "content": SYSTEM.format(today=date.today().isoformat())}]
+    messages += history
+    messages.append({"role": "user", "content": message})
+
+    # the guardrail checks the name against everything the customer typed in this chat
+    customer_text = " ".join([m["content"] for m in history if m["role"] == "user"] + [message])
 
     for step in range(1, MAX_STEPS + 1):
         with span("agent_step", {"agent.step": step}):
@@ -166,7 +170,7 @@ def run_agent(message):
             messages.append(reply)
             for call in reply.tool_calls:
                 args = json.loads(call.function.arguments or "{}")
-                if booking_allowed(call.function.name, args, message):
+                if booking_allowed(call.function.name, args, customer_text):
                     result = TOOLS[call.function.name](**args)
                 else:
                     result = {"ok": False, "error": "blocked: ask the customer for their name first"}

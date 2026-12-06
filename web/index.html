@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glow Salon · front desk agent</title>
+<style>
+  :root {
+    --bg: #f4f2ee;
+    --panel: #ffffff;
+    --ink: #1d2320;
+    --muted: #6b726e;
+    --line: #e3e0da;
+    --accent: #2f6b55;
+    --accent-soft: #e5efe9;
+    --bot: #f1efea;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif;
+    display: grid; place-items: center; padding: 24px;
+  }
+  .app {
+    width: min(1040px, 100%); height: min(720px, calc(100vh - 48px));
+    display: grid; grid-template-columns: 300px 1fr; gap: 16px;
+  }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+
+  aside { padding: 22px; overflow: auto; }
+  .brand { font-size: 20px; font-weight: 650; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin: 24px 0 8px; font-weight: 600; }
+  .row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .row:last-child { border-bottom: 0; }
+  .row span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .row.new { background: var(--accent-soft); margin: 0 -8px; padding: 7px 8px; border-radius: 8px; }
+  .note { margin-top: 24px; font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+  .note code { background: var(--bot); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+
+  main { display: flex; flex-direction: column; min-height: 0; }
+  header { padding: 16px 22px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 10px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+  header b { font-weight: 600; }
+  header small { color: var(--muted); margin-left: auto; font-size: 12.5px; }
+
+  #log { flex: 1; overflow-y: auto; padding: 22px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 78%; padding: 10px 14px; border-radius: 14px; white-space: pre-wrap; word-wrap: break-word; }
+  .user { align-self: flex-end; background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+  .bot { align-self: flex-start; background: var(--bot); border-bottom-left-radius: 4px; }
+  .err { align-self: center; color: #9b2c2c; font-size: 13px; }
+  .typing { color: var(--muted); }
+  .typing::after { content: "…"; animation: blink 1s steps(3) infinite; }
+  @keyframes blink { 50% { opacity: 0.3; } }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 22px 12px; }
+  .chip { border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  .chip:hover { border-color: var(--accent); color: var(--accent); }
+
+  form { display: flex; gap: 10px; padding: 14px 16px; border-top: 1px solid var(--line); }
+  input { flex: 1; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font: inherit; outline: none; }
+  input:focus { border-color: var(--accent); }
+  button.send { background: var(--accent); color: #fff; border: 0; border-radius: 12px; padding: 0 18px; font: inherit; font-weight: 600; cursor: pointer; }
+  button.send:disabled { opacity: 0.5; cursor: default; }
+
+  @media (max-width: 760px) {
+    body { padding: 0; }
+    .app { grid-template-columns: 1fr; height: 100vh; gap: 0; }
+    aside { display: none; }
+    .card { border-radius: 0; border: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="card">
+    <div class="brand">Glow Salon</div>
+    <div class="sub">Gurugram · open 11:00 to 19:00</div>
+
+    <h3>Services</h3>
+    <div id="services"></div>
+
+    <h3>Bookings</h3>
+    <div id="bookings"></div>
+
+    <p class="note">
+      An AI agent answers this chat. It checks prices and free slots with tools, and only books for a
+      name you typed. Every message is traced with Traccia into <code>traces.jsonl</code>.
+    </p>
+  </aside>
+
+  <main class="card">
+    <header><span class="dot"></span><b>Front desk</b><small id="status">online</small></header>
+    <div id="log">
+      <div class="msg bot">Hi! I can tell you our prices, check free slots and book you in. What would you like?</div>
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip">How much is a hair spa?</button>
+      <button class="chip">Is 5 pm tomorrow free for a haircut?</button>
+      <button class="chip">Book a beard trim tomorrow at 12:00</button>
+      <button class="chip">I want a refund</button>
+    </div>
+    <form id="form">
+      <input id="input" placeholder="Type a message…" autocomplete="off" autofocus>
+      <button class="send" id="send">Send</button>
+    </form>
+  </main>
+</div>
+
+<script>
+  const log = document.getElementById("log");
+  const input = document.getElementById("input");
+  const send = document.getElementById("send");
+  const history = [];       // earlier turns, sent with every message so the agent remembers the chat
+  let known = new Set();     // bookings already shown, to highlight new ones
+
+  function add(text, cls) {
+    const div = document.createElement("div");
+    div.className = "msg " + cls;
+    div.textContent = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    return div;
+  }
+
+  function showBookings(list, highlight) {
+    const box = document.getElementById("bookings");
+    box.innerHTML = "";
+    if (!list.length) box.innerHTML = '<div class="row"><span>No bookings yet</span></div>';
+    for (const b of list) {
+      const key = b.date + b.time;
+      const row = document.createElement("div");
+      row.className = "row" + (highlight && !known.has(key) ? " new" : "");
+      row.innerHTML = `<span></span><span></span>`;
+      row.children[0].textContent = b.name;
+      row.children[1].textContent = `${b.date.slice(5)} · ${b.time}`;
+      box.appendChild(row);
+    }
+    known = new Set(list.map(b => b.date + b.time));
+  }
+
+  async function load() {
+    const r = await fetch("/api/bookings").then(r => r.json());
+    const box = document.getElementById("services");
+    for (const [name, s] of Object.entries(r.services)) {
+      const row = document.createElement("div");
+      row.className = "row";
+      row.innerHTML = `<span></span><span></span>`;
+      row.children[0].textContent = name[0].toUpperCase() + name.slice(1);
+      row.children[1].textContent = `₹${s.price} · ${s.minutes} min`;
+      box.appendChild(row);
+    }
+    showBookings(r.bookings, false);
+  }
+
+  async function ask(text) {
+    if (!text.trim() || send.disabled) return;
+    add(text, "user");
+    input.value = "";
+    send.disabled = true;
+    document.getElementById("chips").style.display = "none";
+    const typing = add("Typing", "bot typing");
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text, history }),
+      });
+      const data = await res.json();
+      typing.remove();
+      if (data.error) { add("Error: " + data.error, "err"); return; }
+      add(data.reply, "bot");
+      history.push({ role: "user", content: text }, { role: "assistant", content: data.reply });
+      showBookings(data.bookings, true);
+    } catch (e) {
+      typing.remove();
+      add("Could not reach the server. Is server.py running?", "err");
+    } finally {
+      send.disabled = false;
+      input.focus();
+    }
+  }
+
+  document.getElementById("form").addEventListener("submit", e => { e.preventDefault(); ask(input.value); });
+  document.querySelectorAll(".chip").forEach(c => c.addEventListener("click", () => ask(c.textContent)));
+  load();
+</script>
+</body>
+</html>

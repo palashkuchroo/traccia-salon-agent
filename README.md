@@ -38,6 +38,16 @@ cp .env.example .env            # add an OpenAI or Groq key, optionally TRACCIA_
 .venv/bin/python summarize_traces.py    # one line per agent run, read from traces.jsonl
 ```
 
+### Chat with it in the browser
+
+```bash
+.venv/bin/python server.py              # then open http://localhost:8810
+```
+
+A small chat page ([`web/index.html`](web/index.html)) served by [`server.py`](server.py), which uses only Python's built-in
+`http.server`. The page sends the earlier turns with each message, so the agent remembers the chat: it can ask for your name
+and book once you give it. The sidebar shows services and bookings live, and every message is traced like the CLI runs.
+
 ## Results
 
 The traces from the run below are in [`traces.jsonl`](traces.jsonl) (104 spans), and the raw output is in [`results/`](results).
