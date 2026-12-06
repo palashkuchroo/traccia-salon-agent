@@ -20,12 +20,13 @@ from traccia.guardrails import guardrail_span
 
 load_dotenv()
 
-# Traces always go to traces.jsonl. If TRACCIA_API_KEY is set they also go to
-# the Traccia dashboard.
+# Traces go to traces.jsonl, and to the Traccia dashboard when TRACCIA_API_KEY is set.
+# On Vercel only /tmp can be written to, so the file goes there.
+ON_VERCEL = bool(os.getenv("VERCEL"))
 init(
     use_otlp=bool(os.getenv("TRACCIA_API_KEY")),
     enable_file_exporter=True,
-    file_exporter_path="traces.jsonl",
+    file_exporter_path="/tmp/traces.jsonl" if ON_VERCEL else "traces.jsonl",
     enable_metrics=False,
     agent_name="salon-booking-agent",
 )

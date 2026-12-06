@@ -85,7 +85,8 @@
 
     <p class="note">
       An AI agent answers this chat. It checks prices and free slots with tools, and only books for a
-      name you typed. Every message is traced with Traccia into <code>traces.jsonl</code>.
+      name you typed. Every message is traced with Traccia.
+      <a href="https://github.com/palashkuchroo/traccia-salon-agent" target="_blank" rel="noopener" style="color:var(--accent)">Code on GitHub</a>
     </p>
   </aside>
 
@@ -113,6 +114,7 @@
   const send = document.getElementById("send");
   const history = [];       // earlier turns, sent with every message so the agent remembers the chat
   let known = new Set();     // bookings already shown, to highlight new ones
+  let bookings = [];         // this visitor's bookings: kept here and sent with every message
 
   function add(text, cls) {
     const div = document.createElement("div");
@@ -137,10 +139,11 @@
       box.appendChild(row);
     }
     known = new Set(list.map(b => b.date + b.time));
+    bookings = list;
   }
 
   async function load() {
-    const r = await fetch("/api/bookings").then(r => r.json());
+    const r = await fetch("/api").then(r => r.json());
     const box = document.getElementById("services");
     for (const [name, s] of Object.entries(r.services)) {
       const row = document.createElement("div");
@@ -161,10 +164,10 @@
     document.getElementById("chips").style.display = "none";
     const typing = add("Typing", "bot typing");
     try {
-      const res = await fetch("/api/chat", {
+      const res = await fetch("/api", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text, history }),
+        body: JSON.stringify({ message: text, history, bookings }),
       });
       const data = await res.json();
       typing.remove();
@@ -174,7 +177,7 @@
       showBookings(data.bookings, true);
     } catch (e) {
       typing.remove();
-      add("Could not reach the server. Is server.py running?", "err");
+      add("Could not reach the server. Please try again.", "err");
     } finally {
       send.disabled = false;
       input.focus();

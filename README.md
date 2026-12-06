@@ -1,5 +1,7 @@
 # Salon booking agent, traced with Traccia
 
+**Try it live: [traccia-salon-agent.vercel.app](https://traccia-salon-agent.vercel.app)**
+
 A small AI agent that works the front desk of a salon. A customer writes something like
 *"How much is a haircut, and is 5 pm tomorrow free?"* and the agent answers using four tools:
 
@@ -44,9 +46,13 @@ cp .env.example .env            # add an OpenAI or Groq key, optionally TRACCIA_
 .venv/bin/python server.py              # then open http://localhost:8810
 ```
 
-A small chat page ([`web/index.html`](web/index.html)) served by [`server.py`](server.py), which uses only Python's built-in
+A small chat page ([`index.html`](index.html)) served by [`server.py`](server.py), which uses only Python's built-in
 `http.server`. The page sends the earlier turns with each message, so the agent remembers the chat: it can ask for your name
 and book once you give it. The sidebar shows services and bookings live, and every message is traced like the CLI runs.
+
+The live version runs the same code on Vercel: [`api/index.py`](api/index.py) is the serverless function, and
+[`chat_api.py`](chat_api.py) holds the chat logic both use. It keeps no state on the server: the browser holds the chat
+and the bookings and sends them with each message, so every visitor gets their own salon.
 
 ## Results
 

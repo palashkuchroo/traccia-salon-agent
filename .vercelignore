@@ -1,0 +1,7 @@
+.env
+.venv
+traces.jsonl
+results
+__pycache__
+.env.local
+.vercel
