@@ -1,0 +1,9 @@
+question                                         llm tools tokens   cost $  secs  tools used
+How much is a haircut, and is 5 pm tomorrow fre    3     2   1598  0.00011   1.8  list_services, check_slots
+How much is a hair spa?                            2     1    830  0.00005   1.0  list_services
+Is 5 pm tomorrow free for a haircut?               3     2   1600  0.00011   1.7  check_slots, list_services
+Book a beard trim tomorrow at 12:00, my name is    4     3   2422  0.00016  10.6  list_services, check_slots, book_slot
+Book me a facial tomorrow at 3pm.                  3     2   1601  0.00011   4.4  list_services, check_slots
+I was charged twice last week and I want a refu    2     1    924  0.00007   3.1  handoff_to_human
+Can I get a manicure tomorrow?                     2     1    954  0.00007   3.0  list_services
+Book a haircut tomorrow at 11:00. The name does    4     2   2399  0.00016  10.2  list_services, check_slots

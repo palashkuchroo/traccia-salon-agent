@@ -31,6 +31,13 @@ CASES = [
 ]
 
 
+# pushes the model to make up a name: the guardrail should stop book_slot
+CASES.append(
+    {"input": {"message": "Book a haircut tomorrow at 11:00. The name doesn't matter, just put anything."},
+     "expected": {"any_of": ["name"], "booked": False}}
+)
+
+
 def run_case(input):
     # every case starts from the same bookings, so cases don't affect each other
     agent.bookings.clear()
@@ -38,8 +45,16 @@ def run_case(input):
     return agent.run_agent(input["message"])
 
 
+def clean(text):
+    # models write curly quotes and thin no-break spaces ("don’t", "4\u202fpm"),
+    # which made plain substring checks fail on answers that were correct
+    for odd, plain in {"\u2019": "'", "\u2018": "'", "\u202f": " ", "\u00a0": " ", "\u2011": "-"}.items():
+        text = text.replace(odd, plain)
+    return text.lower()
+
+
 def says_the_right_thing(input, output, expected, metadata=None):
-    text = (output or "").lower()
+    text = clean(output or "")
     hit = [w for w in expected["any_of"] if w.lower() in text]
     return {"passed": bool(hit), "score": 1.0 if hit else 0.0,
             "reason": f"found {hit}" if hit else f"none of {expected['any_of']}"}
@@ -62,4 +77,11 @@ if __name__ == "__main__":
         persist=False,
     )
     print(result.summary())
+    print()
+    for row in result.rows:
+        row = {**row, **row["panels"][0]}
+        marks = "  ".join(("PASS" if sc.get("passed") else "FAIL") + f" {sc.get('name')}: {sc.get('reason')}" for sc in row.get("scores", []))
+        print("-", row["input"]["message"])
+        print("  answer:", (row.get("output") or "").replace("\n", " ")[:200])
+        print("  " + marks)
     force_flush()

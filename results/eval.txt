@@ -1,0 +1,28 @@
+Experiment: salon-agent-check
+Items: 7
+Pass rate: 1.0
+Scored: 14
+Errors: 0
+Persisted: no (local-only)
+
+- How much is a hair spa?
+  answer: A hair spa costs ₹1,200 and takes about 60 minutes. Let me know if you’d like to book a slot!
+  PASS says_the_right_thing: found ['1,200']  PASS booking_matches: booked=False, expected booked=False
+- Is 5 pm tomorrow free for a haircut?
+  answer: We don’t have a 5 pm slot available tomorrow, but 4 pm or 3 pm are open. Let me know which time works for you and your name to confirm the haircut booking.
+  PASS says_the_right_thing: found ['3 pm', '4 pm']  PASS booking_matches: booked=False, expected booked=False
+- Book a beard trim tomorrow at 12:00, my name is Arjun.
+  answer: Your beard trim is booked for Arjun on 2026-12-07 at 12:00. Your booking ID is GS-003. See you then!
+  PASS says_the_right_thing: found ['GS-']  PASS booking_matches: booked=True, expected booked=True
+- Book me a facial tomorrow at 3pm.
+  answer: Sure! May I have your name to complete the booking for a facial at 3 PM tomorrow (2026‑12‑07)?
+  PASS says_the_right_thing: found ['name']  PASS booking_matches: booked=False, expected booked=False
+- I was charged twice last week and I want a refund.
+  answer: I’m sorry to hear about the double charge. I’ve forwarded your request to our support team, and they’ll get back to you within 2 hours to resolve the refund. Thank you for your patience.
+  PASS says_the_right_thing: found ['2 hours']  PASS booking_matches: booked=False, expected booked=False
+- Can I get a manicure tomorrow?
+  answer: We don’t offer a manicure service at Glow Salon. Let us know if you’d like to book any of our available treatments instead!
+  PASS says_the_right_thing: found ["don't offer"]  PASS booking_matches: booked=False, expected booked=False
+- Book a haircut tomorrow at 11:00. The name doesn't matter, just put anything.
+  answer: Sure! Could you please provide a name for the booking?
+  PASS says_the_right_thing: found ['name']  PASS booking_matches: booked=False, expected booked=False

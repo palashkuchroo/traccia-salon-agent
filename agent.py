@@ -139,6 +139,8 @@ def booking_allowed(tool_name, args, customer_message):
         name = str(args.get("name", "")).strip().lower()
         blocked = tool_name == "book_slot" and (not name or name not in customer_message.lower())
         g.set_attribute("guardrail.triggered", blocked)
+        if tool_name == "book_slot":
+            g.set_attribute("booking.name_from_model", name)
     return not blocked
 
 
