@@ -54,6 +54,15 @@ The live version runs the same code on Vercel: [`api/index.py`](api/index.py) is
 [`chat_api.py`](chat_api.py) holds the chat logic both use. It keeps no state on the server: the browser holds the chat
 and the bookings and sends them with each message, so every visitor gets their own salon.
 
+## The agent in the Traccia dashboard
+
+The eval run below was also sent to the Traccia platform. This is the trace for
+"Book a beard trim tomorrow at 12:00, my name is Arjun" (trace ID `8e0e21b5fde9c6310458ffa777a5cc1d`):
+18 spans, 4 LLM calls, 3 tool calls (`list_services`, `check_slots`, `book_slot`), and the
+`booking_needs_real_name` tool-permission guardrail checked before the booking.
+
+![Trace in the Traccia dashboard](docs/traccia-dashboard-trace.png)
+
 ## Results
 
 The traces from the run below are in [`traces.jsonl`](traces.jsonl) (104 spans), and the raw output is in [`results/`](results).
